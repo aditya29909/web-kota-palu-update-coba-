@@ -94,6 +94,10 @@ kepala.innerHTML =
   tautanMenu("Berita", halaman("berita"), "berita") +
   "</div>" +
   '<div class="nav-aksi">' +
+  '<button type="button" class="tombol-tema" aria-pressed="false" aria-label="Mode gelap" title="Ganti mode terang/gelap">' +
+  '<svg class="ikon-bulan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>' +
+  '<svg class="ikon-matahari" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>' +
+  "</button>" +
   '<button type="button" class="nav-cari" data-cari="semua" aria-label="Cari layanan dan informasi">' +
   ikon("pencarian") +
   '<span class="teks-cari">Cari layanan &amp; informasi</span>' +
@@ -145,6 +149,48 @@ footer.innerHTML =
   "</div></div>";
 
 // ==========================================================================
+// 1a. MODE GELAP / TERANG (AKSESIBILITAS)
+// --------------------------------------------------------------------------
+// Atribut data-tema sudah dipasang skrip kecil di <head> (mengikuti pilihan
+// tersimpan atau pengaturan sistem). Tombol di navbar mengganti & menyimpan
+// pilihan; jika pengguna belum memilih, tema ikut berubah bersama sistem.
+// ==========================================================================
+const kunciTema = "tema-palu";
+const temaSistemGelap = matchMedia("(prefers-color-scheme: dark)");
+const tombolTema = kepala.querySelector(".tombol-tema");
+
+function terapkanTema(tema) {
+  document.documentElement.dataset.tema = tema;
+  const gelap = tema === "gelap";
+  tombolTema.setAttribute("aria-pressed", String(gelap));
+}
+
+terapkanTema(
+  document.documentElement.dataset.tema || (temaSistemGelap.matches ? "gelap" : "terang"),
+);
+
+tombolTema.addEventListener("click", () => {
+  const berikutnya = document.documentElement.dataset.tema === "gelap" ? "terang" : "gelap";
+  try {
+    localStorage.setItem(kunciTema, berikutnya);
+  } catch {}
+  const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (document.startViewTransition && !kurangiGerak) {
+    document.startViewTransition(() => terapkanTema(berikutnya));
+  } else {
+    terapkanTema(berikutnya);
+  }
+});
+
+temaSistemGelap.addEventListener("change", (e) => {
+  let tersimpan = null;
+  try {
+    tersimpan = localStorage.getItem(kunciTema);
+  } catch {}
+  if (!tersimpan) terapkanTema(e.matches ? "gelap" : "terang");
+});
+
+// ==========================================================================
 // 1b. EFEK "LIQUID GLASS" ALA iOS (DISTORSI LENSA, KHUSUS BROWSER CHROMIUM)
 // --------------------------------------------------------------------------
 // Tepi panel kaca membiaskan latar di belakangnya seperti lensa cembung,
@@ -162,13 +208,13 @@ footer.innerHTML =
 const distorsiKaca = {
   aktif: true,
   profil: [
-    { pilih: ".nav-lensa", skala: 14, tepi: 14, zoom: 0.12 },
-    { pilih: ".lensa-pil", skala: 12, tepi: 10, zoom: 0.12 },
-    { pilih: ".kartu-kaca", skala: 44, tepi: 24, zoom: 0 },
-    { pilih: "dialog", skala: 40, tepi: 24, zoom: 0 },
-    { pilih: ".dropdown > div", skala: 30, tepi: 16, zoom: 0 },
-    { pilih: ".nav-menu", skala: 34, tepi: 20, zoom: 0 },
-    { pilih: ".kaca", skala: 40, tepi: 20, zoom: 0 },
+    { pilih: ".nav-lensa", skala: 22, tepi: 16, zoom: 0.12 },
+    { pilih: ".lensa-pil", skala: 18, tepi: 12, zoom: 0.12 },
+    { pilih: ".kartu-kaca", skala: 60, tepi: 30, zoom: 0 },
+    { pilih: "dialog", skala: 56, tepi: 28, zoom: 0 },
+    { pilih: ".dropdown > div", skala: 44, tepi: 18, zoom: 0 },
+    { pilih: ".nav-menu", skala: 48, tepi: 22, zoom: 0 },
+    { pilih: ".kaca", skala: 64, tepi: 28, zoom: 0.03 },
   ],
 };
 const pemilihKacaCair = ".kaca, .kartu-kaca, dialog, .dropdown > div, .nav-menu";

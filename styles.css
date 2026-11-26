@@ -49,22 +49,23 @@
   /* Liquid Glass ala iOS: biasan lensa via filter SVG per panel (hanya Chromium).
      Kekuatan, lebar tepi & zoom diatur di script.js → objek distorsiKaca.
      Blur sengaja kecil & latar lebih bening agar biasan tepi terlihat. */
-  --kaca-cair-blur: blur(3px) saturate(180%) brightness(1.04);
+  --kaca-cair-blur: blur(1.5px) saturate(190%) brightness(1.05);
   --kaca-cair-latar: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.5),
-    rgba(236, 245, 255, 0.34)
+    rgba(255, 255, 255, 0.42),
+    rgba(236, 245, 255, 0.26)
   );
-  --kartu-kaca-cair-latar: rgba(255, 255, 255, 0.66);
+  --kartu-kaca-cair-latar: rgba(255, 255, 255, 0.6);
   --kaca-cair-padat: rgba(255, 255, 255, 0.62);
 
   /* Kilau tepi (specular rim): sorot terang di tepi atas-kiri, pantulan
      lembut di tepi bawah-kanan, dan cahaya dalam yang tipis. */
   --kaca-kilau-cair:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.85),
-    inset -1px -1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.35),
-    inset 0 0 18px rgba(255, 255, 255, 0.28);
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.45),
+    inset 0 0 22px rgba(255, 255, 255, 0.34),
+    inset 0 -12px 24px -14px rgba(255, 255, 255, 0.5);
 
   /* Tier 2: Transient Acrylic (Dropdown, Drawer & Dialog - Fluent Acrylic) */
   --akrilik-latar: rgba(248, 251, 255, 0.92);
@@ -2696,8 +2697,8 @@ dialog::backdrop {
 :root {
   --gelas-latar: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.66),
-    rgba(255, 255, 255, 0.46)
+    rgba(255, 255, 255, 0.6),
+    rgba(255, 255, 255, 0.38)
   );
   --gelas-latar-biru: linear-gradient(
     180deg,
@@ -3224,7 +3225,8 @@ dialog::backdrop {
   border-color: transparent;
 }
 
-[data-keluarga] .pil.aktif::before {
+/* "html" menaikkan spesifisitas agar menang atas transisi-pil.css yang dimuat belakangan */
+html [data-keluarga] .pil.aktif::before {
   background:
     radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.32), transparent 60%),
     var(--gelas-biru);
@@ -3349,7 +3351,347 @@ input:focus,
 }
 
 /* ==========================================================================
-   12. PREFERENSI AKSESIBILITAS PENGGUNA (REDUCED TRANSPARENCY, MOTION, CONTRAST)
+   12. MODE GELAP (AKSESIBILITAS)
+   --------------------------------------------------------------------------
+   Aktif saat <html data-tema="gelap">. Nilai awal mengikuti pengaturan sistem
+   (prefers-color-scheme) dan dapat diganti lewat tombol bulan/matahari di
+   navbar; pilihan disimpan di localStorage ("tema-palu"). Atribut dipasang
+   oleh skrip kecil di <head> sebelum CSS dimuat agar tidak berkedip.
+   Semua pasangan teks/latar dipilih dengan kontras ≥ 4.5:1 (WCAG AA).
+   ========================================================================== */
+[data-tema="gelap"] {
+  color-scheme: dark;
+
+  --latar: #0a1322;
+  --permukaan: #121f35;
+  --tinta: #e8eef7;
+  --redup: #a7b6ca;
+  --biru: #7cb1ff;
+  --biru-gelap: #a9cbff;
+  --biru-muda: rgba(124, 177, 255, 0.12);
+  --biru-sorot: rgba(124, 177, 255, 0.2);
+  /* --merah sengaja tidak diubah: pita darurat tetap merah tua (kontras teks putih) */
+  --hijau: #4ade80;
+  --emas-latar: rgba(250, 204, 21, 0.14);
+  --emas-tinta: #fbbf24;
+  --garis: rgba(255, 255, 255, 0.1);
+  --garis-kuat: rgba(255, 255, 255, 0.2);
+
+  --kaca-latar: linear-gradient(135deg, rgba(34, 50, 80, 0.56), rgba(16, 28, 50, 0.42));
+  --kaca-latar-padat: rgba(14, 24, 42, 0.86);
+  --kaca-tajuk: linear-gradient(135deg, rgba(28, 42, 68, 0.8), rgba(16, 28, 48, 0.7));
+  --kaca-garis: rgba(255, 255, 255, 0.16);
+  --kaca-kilau: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --kartu-kaca-latar: rgba(18, 30, 52, 0.84);
+  --kaca-cair-blur: blur(2px) saturate(170%) brightness(0.92);
+  --kaca-cair-latar: linear-gradient(135deg, rgba(38, 56, 90, 0.46), rgba(16, 28, 50, 0.32));
+  --kartu-kaca-cair-latar: rgba(16, 28, 50, 0.64);
+  --kaca-cair-padat: rgba(12, 22, 40, 0.62);
+  --kaca-kilau-cair:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.26),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    inset 0 0 22px rgba(140, 180, 255, 0.1);
+
+  --akrilik-latar: linear-gradient(180deg, rgba(24, 38, 64, 0.84), rgba(14, 24, 42, 0.76));
+
+  --bayangan-kartu: 0 6px 20px rgba(0, 0, 0, 0.3);
+  --bayangan-melayang: 0 10px 28px rgba(0, 0, 0, 0.38);
+  --bayangan-dialog: 0 24px 64px rgba(0, 0, 0, 0.55);
+
+  --gelas-latar: linear-gradient(180deg, rgba(30, 46, 76, 0.6), rgba(14, 26, 46, 0.46));
+  --gelas-latar-biru: linear-gradient(180deg, rgba(42, 72, 124, 0.56), rgba(22, 42, 80, 0.44));
+  --gelas-garis: rgba(255, 255, 255, 0.13);
+  --bayangan-gelas: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 34px rgba(0, 0, 0, 0.36);
+  --bayangan-gelas-naik: 0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 44px rgba(0, 0, 0, 0.45);
+
+  --gelas-elemen: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  --gelas-elemen-sorot: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+  --gelas-elemen-garis: rgba(255, 255, 255, 0.14);
+  --gelas-elemen-kilau:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 4px 12px rgba(0, 0, 0, 0.2);
+  --gelas-elemen-kilau-naik:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 8px 20px rgba(0, 0, 0, 0.32);
+  --gelas-biru-kilau:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 10, 40, 0.3),
+    inset 0 0 12px rgba(255, 255, 255, 0.1),
+    0 6px 20px rgba(29, 99, 220, 0.4);
+
+  /* Tepi kilau & sorot kursor kartu */
+  --kilau-tepi-kuat: rgba(255, 255, 255, 0.34);
+  --kilau-tepi-lemah: rgba(255, 255, 255, 0.03);
+  --sorot-kursor: rgba(150, 190, 255, 0.14);
+}
+
+/* ---------- Latar ambient malam ---------- */
+[data-tema="gelap"] body::before {
+  background:
+    radial-gradient(42vmax 36vmax at 6% 18%, rgba(37, 99, 235, 0.36), transparent 70%),
+    radial-gradient(36vmax 32vmax at 96% 26%, rgba(13, 148, 136, 0.3), transparent 70%),
+    radial-gradient(40vmax 34vmax at 78% 92%, rgba(109, 72, 220, 0.3), transparent 70%),
+    radial-gradient(32vmax 30vmax at 12% 96%, rgba(217, 119, 6, 0.18), transparent 70%),
+    radial-gradient(28vmax 24vmax at 50% 55%, rgba(56, 120, 220, 0.12), transparent 70%),
+    var(--latar);
+}
+
+[data-tema="gelap"] .hero-foto img {
+  filter: brightness(0.78) saturate(1.05);
+}
+
+[data-tema="gelap"] .header-foto img {
+  filter: brightness(0.6) saturate(1.05);
+}
+
+[data-tema="gelap"] .header-foto::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(6, 14, 26, 0.3) 0%,
+    rgba(10, 19, 34, 0.45) 60%,
+    transparent 100%
+  );
+}
+
+/* ---------- Panel kaca ---------- */
+[data-tema="gelap"].kaca-cair .kaca,
+[data-tema="gelap"].kaca-cair .kartu-kaca,
+[data-tema="gelap"].kaca-cair .kepala.tergulir .nav-bar,
+[data-tema="gelap"] .kepala.tergulir .nav-bar,
+[data-tema="gelap"] .dropdown > div,
+[data-tema="gelap"] dialog,
+[data-tema="gelap"] .kartu-kaca {
+  border-color: var(--kaca-garis);
+}
+
+[data-tema="gelap"] .tajuk,
+[data-tema="gelap"].kaca-cair .tajuk.kaca {
+  background: linear-gradient(135deg, rgba(20, 34, 58, 0.8), rgba(12, 22, 40, 0.72));
+  border-color: var(--kaca-garis);
+}
+
+[data-tema="gelap"].kaca-cair .hero-aksi button.kaca,
+[data-tema="gelap"] .hero-aksi button.kaca,
+[data-tema="gelap"] .hero-aksi a.tautan-tombol.kaca {
+  background: linear-gradient(135deg, rgba(40, 58, 92, 0.6), rgba(18, 30, 52, 0.46));
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--tinta);
+}
+
+[data-tema="gelap"].kaca-cair .hero-aksi button.kaca:hover,
+[data-tema="gelap"] .hero-aksi button.kaca:hover,
+[data-tema="gelap"] .hero-aksi a.tautan-tombol.kaca:hover {
+  background: linear-gradient(135deg, rgba(56, 78, 118, 0.7), rgba(26, 42, 70, 0.58));
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Lensa hover (navbar & profil) */
+[data-tema="gelap"] .nav-lensa,
+[data-tema="gelap"] .lensa-pil {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.16), transparent 60%),
+    rgba(124, 177, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.35),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 12px rgba(160, 200, 255, 0.14),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+[data-tema="gelap"] .kbd-cari {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+[data-tema="gelap"] .slider-titik::before {
+  border-left-color: rgba(255, 255, 255, 0.22);
+}
+
+[data-tema="gelap"] .slider button span {
+  background: #8ea3bb;
+}
+
+[data-tema="gelap"] .slider button[aria-current="true"] span {
+  background: var(--biru);
+}
+
+[data-tema="gelap"] .slider button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- Kartu ---------- */
+[data-tema="gelap"] .kartu::after,
+[data-tema="gelap"] .kartu-kaca::after {
+  background: linear-gradient(
+    135deg,
+    var(--kilau-tepi-kuat) 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    var(--kilau-tepi-lemah) 55%,
+    rgba(255, 255, 255, 0.1) 80%,
+    rgba(255, 255, 255, 0.26) 100%
+  );
+}
+
+[data-tema="gelap"] .kartu::before,
+[data-tema="gelap"] .kartu-kaca::before {
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 0%),
+    var(--sorot-kursor),
+    rgba(150, 190, 255, 0.04) 45%,
+    transparent 70%
+  );
+}
+
+[data-tema="gelap"] a.kartu-daftar:hover,
+[data-tema="gelap"] a.kartu-daftar:focus-visible,
+[data-tema="gelap"] .hasil-pencarian a.aktif,
+[data-tema="gelap"] .hasil-pencarian a:hover,
+[data-tema="gelap"] .hasil-pencarian a:focus-visible {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+[data-tema="gelap"] .bingkai-berita {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Tombol, input, rating ---------- */
+[data-tema="gelap"] .tombol:not(.kaca):not(.utama):hover,
+[data-tema="gelap"] .tautan-tombol:not(.utama):not(.kaca):hover {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+[data-tema="gelap"] .tombol:disabled,
+[data-tema="gelap"] .tombol:disabled:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #8193aa;
+}
+
+[data-tema="gelap"] input,
+[data-tema="gelap"] .panel-judul .form-cari {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-tema="gelap"] .panel-judul .form-cari input {
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-tema="gelap"] input:focus,
+[data-tema="gelap"] .panel-judul .form-cari:focus-within {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25), 0 0 0 4px rgba(124, 177, 255, 0.22);
+}
+
+[data-tema="gelap"] input::placeholder {
+  color: #8a9bb2;
+}
+
+[data-tema="gelap"] .rating button {
+  color: #7d8ea6;
+}
+
+[data-tema="gelap"] .rating button.pratinjau,
+[data-tema="gelap"] .rating button.aktif {
+  color: #fbbf24;
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.2), rgba(250, 204, 21, 0.08));
+  border-color: rgba(250, 204, 21, 0.4);
+}
+
+/* Elemen berlatar biru dengan teks putih: pakai biru tua agar kontras tetap ≥ 4.5:1 */
+[data-tema="gelap"] .peta .pin-peta,
+[data-tema="gelap"] .pin-peta.tersorot {
+  background: #1d63dc;
+}
+
+[data-tema="gelap"] .pin-peta.tersorot {
+  box-shadow: 0 0 0 3px var(--latar), 0 0 0 6px var(--biru);
+}
+
+/* ---------- Dialog, panel & footer ---------- */
+[data-tema="gelap"] dialog::backdrop {
+  background: rgba(2, 8, 18, 0.55);
+}
+
+[data-tema="gelap"] .panel-judul,
+[data-tema="gelap"] .panel-bawah {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-tema="gelap"] .footer {
+  background: linear-gradient(180deg, rgba(10, 20, 36, 0.86), rgba(5, 12, 24, 0.95));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 40px rgba(120, 170, 255, 0.05),
+    0 -12px 40px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 960px) {
+  [data-tema="gelap"] .nav-menu {
+    background: var(--akrilik-latar);
+    border-color: var(--kaca-garis);
+  }
+  [data-tema="gelap"] .dropdown > div,
+  [data-tema="gelap"].kaca-cair .dropdown > div {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Ikon pencarian bergaris gelap → abu terang di mode gelap */
+[data-tema="gelap"] img[src$="pencarian.svg"],
+[data-tema="gelap"] img[src$="pencarian-panel.svg"] {
+  filter: brightness(0) invert(0.86);
+}
+
+/* ---------- Tombol pengalih tema ---------- */
+.tombol-tema {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius-pil);
+  border: 1px solid var(--gelas-elemen-garis);
+  background: var(--gelas-elemen);
+  box-shadow: var(--gelas-elemen-kilau);
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 200ms ease, transform 320ms var(--pegas);
+}
+
+.tombol-tema:hover {
+  background: var(--gelas-elemen-sorot);
+  box-shadow: var(--gelas-elemen-kilau-naik);
+  transform: scale(1.06) rotate(-8deg);
+}
+
+.tombol-tema:active {
+  transform: scale(0.94);
+}
+
+.tombol-tema svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tombol-tema .ikon-matahari,
+[data-tema="gelap"] .tombol-tema .ikon-bulan {
+  display: none;
+}
+
+[data-tema="gelap"] .tombol-tema .ikon-matahari {
+  display: block;
+}
+
+/* ==========================================================================
+   13. PREFERENSI AKSESIBILITAS PENGGUNA (REDUCED TRANSPARENCY, MOTION, CONTRAST)
    ========================================================================== */
 @media (prefers-reduced-transparency: reduce) {
   .kaca,
