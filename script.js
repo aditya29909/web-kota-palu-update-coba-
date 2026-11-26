@@ -162,7 +162,8 @@ footer.innerHTML =
 const distorsiKaca = {
   aktif: true,
   profil: [
-    { pilih: ".nav-lensa", skala: 10, tepi: 12, zoom: 0.1, pekat: true },
+    { pilih: ".nav-lensa", skala: 14, tepi: 14, zoom: 0.12 },
+    { pilih: ".lensa-pil", skala: 12, tepi: 10, zoom: 0.12 },
     { pilih: ".kartu-kaca", skala: 44, tepi: 24, zoom: 0 },
     { pilih: "dialog", skala: 40, tepi: 24, zoom: 0 },
     { pilih: ".dropdown > div", skala: 30, tepi: 16, zoom: 0 },
@@ -400,10 +401,10 @@ document.addEventListener("click", (event) => {
   }
 });
 
-// Sorotan lensa "liquid glass" yang meluncur di atas menu desktop.
-// Lensa berada di atas teks sehingga label di bawahnya ikut terbiaskan &
-// sedikit diperbesar (seperti tab bar iOS). Saat berpindah item, lensa melar
-// searah gerakan lalu memantul kembali ke bentuk pil.
+// Sorotan lensa "liquid glass" yang meluncur di menu desktop.
+// Lensa berada DI BAWAH teks: lensa membiaskan latar, sedangkan teks item yang
+// disorot (.disorot) diperbesar lewat CSS agar tetap tajam (tidak ikut
+// dirasterisasi filter). Saat berpindah item, lensa melar lalu memantul.
 function pasangSorotanMenu() {
   const menu = kepala.querySelector(".nav-menu");
   const terpilih = menu.querySelector(".nav-link.aktif");
@@ -417,6 +418,7 @@ function pasangSorotanMenu() {
 
   function sorot(item) {
     if (!item || !layarDesktop.matches) {
+      menu.querySelectorAll(".nav-link.disorot").forEach((el) => el.classList.remove("disorot"));
       menu.classList.remove("bersorot");
       awalTerakhir = null;
       return;
@@ -434,6 +436,8 @@ function pasangSorotanMenu() {
     }
     awalTerakhir = awal;
 
+    menu.querySelectorAll(".nav-link.disorot").forEach((el) => el.classList.remove("disorot"));
+    item.classList.add("disorot");
     menu.style.setProperty("--awal", awal + "px");
     menu.style.setProperty("--panjang", kotakItem.width + "px");
     aturKacaCair(lensa, kotakItem.width, lensa.offsetHeight || 44);
@@ -1082,32 +1086,83 @@ if (survei) {
 // ==========================================================================
 // 8. PENANDA BAGIAN AKTIF DI PROFIL & PETA INTERAKTIF WILAYAH
 // ==========================================================================
-const tautanProfil = [
-  ...document.querySelectorAll('[aria-label="Tautan bagian profil"] a'),
-];
-if (tautanProfil.length) {
-  const bagian = tautanProfil
-    .map((tautan) => document.querySelector(tautan.hash))
-    .filter(Boolean);
+// "Jelajahi bagian profil": tanpa penanda aktif; sorotan hanya muncul saat
+// hover/fokus berupa lensa liquid glass yang meluncur antar-pil (bisa pindah
+// baris karena pil dapat terbungkus ke baris berikutnya).
+function pasangLensaHover(wadah, pemilihItem) {
+  if (!wadah) return;
+  wadah.classList.add("berlensa");
+  const lensa = document.createElement("span");
+  lensa.className = "lensa-pil";
+  lensa.setAttribute("aria-hidden", "true");
+  wadah.append(lensa);
 
-  function tandaiBagianProfil() {
-    let indeksAktifProfil = 0;
-    bagian.forEach((elemen, indeks) => {
-      if (elemen.getBoundingClientRect().top <= window.innerHeight * 0.28) {
-        indeksAktifProfil = indeks;
-      }
-    });
-    tautanProfil.forEach((tautan, indeks) => {
-      if (indeks === indeksAktifProfil) {
-        tautan.setAttribute("aria-current", "location");
-      } else {
-        tautan.removeAttribute("aria-current");
-      }
-    });
+  const bisaHover = matchMedia("(hover: hover) and (pointer: fine)");
+  let posisiTerakhir = null;
+  let jedaMelar;
+
+  function sorot(item) {
+    wadah.querySelectorAll(".disorot").forEach((el) => el.classList.remove("disorot"));
+    if (!item) {
+      wadah.classList.remove("bersorot");
+      posisiTerakhir = null;
+      return;
+    }
+    const x = item.offsetLeft;
+    const y = item.offsetTop;
+    const posisi = x + "," + y;
+
+    // Saat pertama muncul, lompat langsung ke posisi tanpa meluncur
+    if (posisiTerakhir === null) {
+      lensa.style.transition = "none";
+      requestAnimationFrame(() => requestAnimationFrame(() => (lensa.style.transition = "")));
+    } else if (posisi !== posisiTerakhir) {
+      lensa.classList.add("melar");
+      clearTimeout(jedaMelar);
+      jedaMelar = setTimeout(() => lensa.classList.remove("melar"), 170);
+    }
+    posisiTerakhir = posisi;
+
+    wadah.style.setProperty("--x-lensa", x + "px");
+    wadah.style.setProperty("--y-lensa", y + "px");
+    wadah.style.setProperty("--lebar-lensa", item.offsetWidth + "px");
+    wadah.style.setProperty("--tinggi-lensa", item.offsetHeight + "px");
+    aturKacaCair(lensa, item.offsetWidth, item.offsetHeight);
+    item.classList.add("disorot");
+    wadah.classList.add("bersorot");
   }
 
-  window.addEventListener("scroll", tandaiBagianProfil, { passive: true });
-  tandaiBagianProfil();
+  wadah.querySelectorAll(pemilihItem).forEach((item) => {
+    item.addEventListener("pointerenter", () => {
+      if (bisaHover.matches) sorot(item);
+    });
+    item.addEventListener("focus", () => {
+      if (item.matches(":focus-visible")) sorot(item);
+    });
+  });
+  wadah.addEventListener("pointerleave", () => {
+    sorot(wadah.querySelector(pemilihItem + ":focus-visible"));
+  });
+  wadah.addEventListener("focusout", (event) => {
+    if (!wadah.contains(event.relatedTarget)) sorot(null);
+  });
+}
+
+pasangLensaHover(document.querySelector('[aria-label="Tautan bagian profil"]'), ".pil");
+
+// Sorot cahaya kartu kaca mengikuti posisi kursor (--mx/--my di styles.css)
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      const kartu = event.target.closest?.(".kartu, .kartu-kaca");
+      if (!kartu) return;
+      const kotak = kartu.getBoundingClientRect();
+      kartu.style.setProperty("--mx", event.clientX - kotak.left + "px");
+      kartu.style.setProperty("--my", event.clientY - kotak.top + "px");
+    },
+    { passive: true },
+  );
 }
 
 const kontrolPeta = document.querySelectorAll("[data-kecamatan]");

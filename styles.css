@@ -624,13 +624,13 @@ p {
   gap: 4px;
 }
 
-/* Lensa liquid glass hover menu: berada DI ATAS teks (z-index 2) sehingga
-   label ikut terbiaskan & sedikit membesar di Chromium. Di Safari/Firefox
-   tampil sebagai pil kaca bening dengan kilau tepi. Gerak memakai easing
+/* Lensa liquid glass hover menu: berada DI BAWAH teks (z-index 0, teks
+   z-index 1) sehingga teks tetap tajam. Lensa membiaskan latar di Chromium;
+   teks item yang disorot membesar lewat CSS (.disorot). Gerak memakai easing
    kenyal (sedikit melewati target lalu kembali) seperti iOS. */
 .nav-lensa {
   position: absolute;
-  z-index: 2;
+  z-index: 0;
   pointer-events: none;
   left: 0;
   top: 50%;
@@ -682,6 +682,7 @@ p {
 
 .nav-link {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2811,6 +2812,168 @@ body::before {
   border-color: var(--gelas-garis);
 }
 
+/* Liquid glass pada kartu: tepi kilau bergradasi + sorot cahaya yang mengikuti kursor (posisi --mx/--my diisi script.js).
+   Kedua pseudo-elemen berada di z-index -1: di atas latar kartu, di bawah
+   teks, jadi tidak pernah menutupi isi. */
+.kartu,
+.kartu-kaca {
+  position: relative;
+  isolation: isolate;
+}
+
+.kartu::before,
+.kartu-kaca::before,
+.kartu::after,
+.kartu-kaca::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Tepi kilau: terang di sudut atas-kiri & bawah-kanan, redup di tengah */
+.kartu::after,
+.kartu-kaca::after {
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.25) 28%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(255, 255, 255, 0.35) 80%,
+    rgba(255, 255, 255, 0.85) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* Sorot cahaya yang mengikuti kursor */
+.kartu::before,
+.kartu-kaca::before {
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.12) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kartu:hover::before,
+  .kartu-kaca:hover::before {
+    opacity: 1;
+  }
+}
+
+/* ---------- Lensa hover "Jelajahi bagian profil" ---------- */
+.berlensa {
+  position: relative;
+}
+
+.lensa-pil {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  width: var(--lebar-lensa, 0px);
+  height: var(--tinggi-lensa, 0px);
+  translate: var(--x-lensa, 0px) var(--y-lensa, 0px);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.92;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.42), transparent 60%),
+    rgba(23, 92, 211, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.95),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 10px rgba(255, 255, 255, 0.45),
+    inset 0 -6px 12px rgba(23, 92, 211, 0.08),
+    0 6px 18px rgba(20, 38, 61, 0.14),
+    0 1px 3px rgba(20, 38, 61, 0.08);
+  transition:
+    translate 440ms var(--pegas),
+    width 440ms var(--pegas),
+    height 440ms var(--pegas),
+    scale 360ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 180ms ease;
+}
+
+.berlensa.bersorot .lensa-pil {
+  opacity: 1;
+  scale: 1.06;
+}
+
+.lensa-pil.melar,
+.berlensa.bersorot .lensa-pil.melar {
+  scale: 1.14 1.2;
+  transition:
+    translate 440ms var(--pegas),
+    width 440ms var(--pegas),
+    height 440ms var(--pegas),
+    scale 140ms ease-out,
+    opacity 180ms ease;
+}
+
+.kaca-cair .lensa-pil {
+  backdrop-filter: var(--kaca-cair-peta, ) saturate(160%) brightness(1.05);
+}
+
+.berlensa .pil {
+  position: relative;
+  z-index: 1;
+}
+
+/* Pil yang disorot: latarnya transparan agar lensa di bawahnya terlihat,
+   teks membesar lewat CSS (tetap tajam) */
+.berlensa .pil.disorot {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--biru-gelap);
+}
+
+/* Teks item yang berada di bawah lensa membesar seperti dilihat lewat lensa */
+.nav-link,
+.berlensa .pil {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    scale 360ms var(--pegas);
+}
+
+.nav-menu.bersorot .nav-link.disorot,
+.berlensa.bersorot .pil.disorot {
+  scale: 1.07;
+}
+
+/* Tombol hero "Lihat layanan publik": kaca bening, bukan biru */
+.hero-aksi a.tautan-tombol.kaca {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.66), rgba(236, 245, 255, 0.48));
+  border-color: rgba(255, 255, 255, 0.75);
+  color: var(--tinta);
+  font-weight: 700;
+  box-shadow: var(--kaca-kilau-cair), 0 8px 24px rgba(7, 20, 34, 0.22);
+}
+
+.hero-aksi a.tautan-tombol.kaca:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(240, 247, 255, 0.66));
+  border-color: #ffffff;
+  box-shadow: var(--kaca-kilau-cair), 0 12px 30px rgba(7, 20, 34, 0.26);
+}
+
 a.kartu-daftar:hover,
 a.kartu-daftar:focus-visible {
   border-color: rgba(255, 255, 255, 0.95);
@@ -3200,7 +3363,8 @@ input:focus,
     background: var(--permukaan) !important;
     border-color: var(--garis-kuat) !important;
   }
-  .nav-lensa {
+  .nav-lensa,
+  .lensa-pil {
     backdrop-filter: none !important;
     background: var(--biru-sorot) !important;
     mix-blend-mode: multiply;
